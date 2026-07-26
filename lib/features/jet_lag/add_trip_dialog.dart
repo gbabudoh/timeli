@@ -106,7 +106,7 @@ class _AddTripDialogState extends State<AddTripDialog> {
                       
                       // From location
                       DropdownButtonFormField<String>(
-                        value: _fromTimeZone,
+                        initialValue: _fromTimeZone,
                         decoration: const InputDecoration(
                           labelText: 'From',
                           hintText: 'Select departure city',
@@ -134,7 +134,7 @@ class _AddTripDialogState extends State<AddTripDialog> {
                       
                       // To location
                       DropdownButtonFormField<String>(
-                        value: _toTimeZone,
+                        initialValue: _toTimeZone,
                         decoration: const InputDecoration(
                           labelText: 'To',
                           hintText: 'Select destination city',

@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'jet_lag_model.dart';
 
 class JetLagService {

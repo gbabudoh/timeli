@@ -85,9 +85,9 @@ class CalendarService {
               location: event.location,
               isAllDay: event.allDay ?? false,
               attendees: event.attendees?.map((a) => EventAttendee(
-                name: a.name ?? '',
-                email: a.emailAddress ?? '',
-                isOrganizer: a.isOrganiser ?? false,
+                name: a?.name ?? '',
+                email: a?.emailAddress ?? '',
+                isOrganizer: a?.isOrganiser ?? false,
               )).toList() ?? [],
             ));
           }

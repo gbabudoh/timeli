@@ -209,11 +209,10 @@ class _TimeliHomeState extends ConsumerState<TimeliHome> {
             alignment: Alignment.center,
             children: [
               const Icon(
-                Icons.volume_up,
+                Icons.mic,
                 color: Colors.white,
                 size: 28,
               ),
-              // Small indicator that this is TTS-only
               Positioned(
                 bottom: 8,
                 right: 8,
@@ -234,20 +233,23 @@ class _TimeliHomeState extends ConsumerState<TimeliHome> {
   }
 
   void _showVoiceInfo() {
+    final assistant = AssistantService();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Voice Assistant'),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('🎤 Microphone: Not available'),
-            SizedBox(height: 8),
-            Text('🔊 Text-to-Speech: Active'),
-            SizedBox(height: 12),
-            Text(
-              'Tap the voice button to hear Timeli speak contextual information about time zones, meetings, and travel.',
+            Text(assistant.canListen
+                ? '🎤 Microphone: Active'
+                : '🎤 Microphone: Not available'),
+            const SizedBox(height: 8),
+            const Text('🔊 Text-to-Speech: Active'),
+            const SizedBox(height: 12),
+            const Text(
+              'Tap the voice button and speak a command. Timeli will listen, understand, and reply out loud.',
               style: TextStyle(fontSize: 14),
             ),
           ],
@@ -264,10 +266,11 @@ class _TimeliHomeState extends ConsumerState<TimeliHome> {
 
   void _handleVoiceInput() async {
     final assistant = AssistantService();
-    
+
     // Try to initialize if not already done
     if (!assistant.isInitialized) {
       final initialized = await assistant.initialize();
+      if (!mounted) return;
       if (!initialized) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -281,8 +284,14 @@ class _TimeliHomeState extends ConsumerState<TimeliHome> {
 
     // Check if we can actually listen (microphone available)
     if (!assistant.canListen) {
-      // Show a demo of voice response without listening
-      _showVoiceDemo();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Microphone access is required for voice commands. Please enable it in your device settings.',
+          ),
+          duration: Duration(seconds: 4),
+        ),
+      );
       return;
     }
 
@@ -310,124 +319,12 @@ class _TimeliHomeState extends ConsumerState<TimeliHome> {
   void _processVoiceCommand(String command) {
     final assistant = AssistantService();
     final response = assistant.processVoiceCommand(command);
-    
+
     // Speak the response
     assistant.speak(response);
-    
+
     // Show response in a snackbar
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(response),
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
-
-  void _showVoiceDemo() {
-    final assistant = AssistantService();
-    
-    // Show voice demo dialog with multiple options
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.mic, color: AppTheme.primaryBlue),
-            SizedBox(width: 8),
-            Text('Voice Assistant Demo'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Microphone access isn\'t available, but you can still hear Timeli speak! Try these voice responses:',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 16),
-            
-            // Demo buttons
-            _buildDemoButton(
-              context,
-              'Time Check',
-              'Get current time and pulse',
-              () {
-                final response = 'The current time is ${DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')}. The world is in full productivity mode across multiple time zones.';
-                assistant.speak(response);
-                Navigator.pop(context);
-                _showVoiceResponse(response);
-              },
-            ),
-            
-            const SizedBox(height: 8),
-            
-            _buildDemoButton(
-              context,
-              'Meeting Help',
-              'Golden Window assistance',
-              () {
-                final response = 'I can help you find the perfect meeting time across time zones. The Golden Window feature analyzes participant availability to suggest optimal scheduling times.';
-                assistant.speak(response);
-                Navigator.pop(context);
-                _showVoiceResponse(response);
-              },
-            ),
-            
-            const SizedBox(height: 8),
-            
-            _buildDemoButton(
-              context,
-              'Travel Tips',
-              'Jet lag assistance',
-              () {
-                final response = 'Planning a trip? I can provide personalized jet lag recovery tips based on your destination and travel direction. Eastward travel is typically more challenging than westward.';
-                assistant.speak(response);
-                Navigator.pop(context);
-                _showVoiceResponse(response);
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDemoButton(BuildContext context, String title, String subtitle, VoidCallback onPressed) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.all(12),
-          alignment: Alignment.centerLeft,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    _showVoiceResponse(response);
   }
 
   void _showVoiceResponse(String response) {

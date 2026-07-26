@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'golden_window_model.dart';
 
 class GoldenWindowService {

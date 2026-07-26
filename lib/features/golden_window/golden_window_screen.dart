@@ -26,7 +26,7 @@ class _GoldenWindowScreenState extends ConsumerState<GoldenWindowScreen> {
   MeetingType _meetingType = MeetingType.standard;
   GoldenWindowResult? _result;
   bool _isLoading = false;
-  bool _showQuickSuggestion = true;
+  final bool _showQuickSuggestion = true;
 
   @override
   void initState() {
